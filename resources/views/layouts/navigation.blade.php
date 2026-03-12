@@ -1,7 +1,7 @@
-<div class="flex h-screen">
+<div class="flex mi-h-screen">
 
     <!-- Sidebar -->
-    <aside class="flex flex-col w-52 min-h-screen bg-gradient-to-b from-blue-primary via-blue-dark to-[#172554] flex-shrink-0">
+    <aside class="flex flex-col w-64 min-h-screen bg-gradient-to-b from-blue-primary via-blue-dark to-[#172554] flex-shrink-0">
 
     <!-- Logo -->
     <div class="flex justify-center items-center gap-2.5 px-5 py-6 border-b border-white/10 ">
@@ -107,7 +107,7 @@
         AR
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-white text-[12px] font-semibold truncate">Ahmad Rizky</p>
+        <p class="text-white text-[12px] font-semibold truncate">{{ Auth::user()->name }}</p>
         <p class="text-blue-lighter/40 text-[10px] truncate">Finance Manager</p>
       </div>
       <div class="flex flex-col gap-[3px] flex-shrink-0">

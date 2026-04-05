@@ -14,14 +14,17 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased ">
-        <div class="min-h-screen bg-gray-100 flex">
-            @include('layouts.navigation')
+    <body class="font-sans antialiased">
+    <div class="h-screen flex overflow-hidden">
 
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
-        </div>
-    </body>
+        <!-- Sidebar -->
+        @include('layouts.navigation')
+
+        <!-- Main -->
+        <main class="flex-1 overflow-y-auto bg-gray-100">
+            {{ $slot }}
+        </main>
+
+    </div>
+</body>
 </html>

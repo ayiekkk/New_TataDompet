@@ -9,31 +9,60 @@ use Illuminate\Support\Facades\Auth;
 
 class TransactionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $transactions = Transaction::with('category')
-            ->where('user_id', Auth::id())
-            ->orderBy('date', 'desc')
-            ->get();
-        return view('transactions.index', compact('transactions'));
+        $query = Transaction::with('category')
+            ->where('user_id', Auth::id());
+
+        // FILTER TYPE
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        // FILTER CATEGORY
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // FILTER DATE
+        if ($request->filled('start_date')) {
+            $query->whereDate('date', '>=', $request->start_date);
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('date', '<=', $request->end_date);
+        }
+
+        // SEARCH NOTE
+        if ($request->filled('search')) {
+            $query->where('note', 'like', '%' . $request->search . '%');
+        }
+
+        // PAGINATION
+        $transactions = $query->latest()->paginate(10);
+
+        // SUMMARY (clone biar query tidak rusak)
+        $income = (clone $query)->where('type', 'income')->sum('amount');
+        $expense = (clone $query)->where('type', 'expense')->sum('amount');
+        $balance = $income - $expense;
+
+        $categories = Category::where('user_id', Auth::id())->get();
+
+        return view('transactions.index', compact(
+            'transactions',
+            'categories',
+            'income',
+            'expense',
+            'balance'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $categories = Category::where('user_id', Auth::id())->get();
-
-        return view ('transactions.create', compact('categories'));
+        return view('transactions.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -42,6 +71,21 @@ class TransactionController extends Controller
             'category_id' => 'required|exists:categories,id',
             'date' => 'required|date'
         ]);
+
+        // VALIDASI SALDO
+        if ($request->type == 'expense') {
+            $balance = Transaction::where('user_id', Auth::id())
+                ->selectRaw("
+                    SUM(CASE WHEN type='income' THEN amount ELSE 0 END) -
+                    SUM(CASE WHEN type='expense' THEN amount ELSE 0 END)
+                    AS balance
+                ")
+                ->value('balance') ?? 0;
+
+            if ($request->amount > $balance) {
+                return back()->with('error', 'Saldo tidak cukup');
+            }
+        }
 
         Transaction::create([
             'user_id' => Auth::id(),
@@ -55,17 +99,6 @@ class TransactionController extends Controller
         return redirect()->route('transactions.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Transaction $transaction)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($id)
     {
         $transaction = Transaction::where('id', $id)
@@ -77,9 +110,6 @@ class TransactionController extends Controller
         return view('transactions.edit', compact('transaction', 'categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
         $transaction = Transaction::where('id', $id)
@@ -104,9 +134,6 @@ class TransactionController extends Controller
         return redirect()->route('transactions.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         $transaction = Transaction::where('id', $id)

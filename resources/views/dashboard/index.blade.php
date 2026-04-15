@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="p-6">
+    <div class="">
         <h1 class="text-2xl font-bold text-gray-800 ">Dashboard</h1>
     </div>
 

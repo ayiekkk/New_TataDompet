@@ -21,7 +21,7 @@
         @include('layouts.navigation')
 
         <!-- Main -->
-        <main class="flex-1 overflow-y-auto bg-gray-100">
+        <main class="flex-1 overflow-y-auto bg-gray-100 p-6">
             {{ $slot }}
         </main>
 

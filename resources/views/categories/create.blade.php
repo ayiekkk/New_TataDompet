@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="p-6">
+<div class="">
 
 <form method="POST" action="{{ route('categories.store') }}">
     @csrf

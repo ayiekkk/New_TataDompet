@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="p-6">
+    <div class="">
 
         <a href="{{ route('categories.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">
             Tambah Kategori

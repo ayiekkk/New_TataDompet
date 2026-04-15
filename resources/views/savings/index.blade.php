@@ -30,6 +30,11 @@
         </div>
     </div>
 
+    <a href="{{ route('savings.show', $s->id) }}"
+        class="text-blue-500 text-sm mt-2 inline-block">
+        Detail →
+    </a>
+
     <p class="text-xs mt-1">{{ $s->progress }}%</p>
 
     {{-- Tambah saldo --}}
